@@ -1,0 +1,8 @@
+{
+  "grants": {
+    "token:demo_researcher": ["lab_guides", "gpu", "k8s_team_a"],
+    "token:demo_staff": ["lab_guides"],
+    "token:demo_admin": ["lab_guides", "gpu", "k8s_team_a", "machines"],
+    "service_key:openwebui-service": []
+  }
+}

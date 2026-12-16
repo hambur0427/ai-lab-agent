@@ -1,0 +1,29 @@
+# 實驗室中英專業術語與縮寫對照表
+# 查詢分析器會於檢索時自動進行雙向術語擴展，提升跨語言召回率。
+# 格式：標準縮寫或英文 -> 同義詞／中文名稱列表
+
+terms:
+  SEM:
+    - 掃描式電子顯微鏡
+    - 掃描電鏡
+    - Scanning Electron Microscopy
+  TEM:
+    - 穿透式電子顯微鏡
+    - 透射電鏡
+    - Transmission Electron Microscopy
+  XRD:
+    - X光繞射
+    - X-ray Diffraction
+  XPS:
+    - X光光電子能譜
+    - X-ray Photoelectron Spectroscopy
+  FTIR:
+    - 傅立葉轉換紅外光譜
+    - Fourier Transform Infrared Spectroscopy
+  SOP:
+    - 標準作業程序
+    - 操作規範
+    - Standard Operating Procedure
+  RAG:
+    - 檢索增強生成
+    - Retrieval-Augmented Generation

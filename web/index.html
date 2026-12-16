@@ -1,0 +1,1106 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>實驗室 RAG 知識庫系統</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #273549;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --success: #10b981;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+      --radius: 10px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+    .hidden { display: none !important; }
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 500;
+      transition: background 0.15s, opacity 0.15s;
+    }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    input, select, textarea {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 14px;
+      font-family: inherit;
+      outline: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--primary); }
+
+    .btn-primary { background: var(--primary); color: #fff; padding: 10px 16px; }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+    .btn-secondary { background: var(--surface-2); color: var(--text); padding: 8px 14px; border: 1px solid var(--border); }
+    .btn-secondary:hover:not(:disabled) { background: #334155; }
+    .btn-danger { background: rgba(239,68,68,0.15); color: #fca5a5; padding: 6px 10px; border: 1px solid rgba(239,68,68,0.35); }
+    .btn-danger:hover:not(:disabled) { background: rgba(239,68,68,0.3); }
+    .btn-sm { padding: 5px 10px; font-size: 12px; }
+
+    /* Login View */
+    #login-view {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .login-card {
+      width: 100%;
+      max-width: 400px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 32px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.4);
+    }
+    .login-card h1 { font-size: 22px; margin-bottom: 6px; }
+    .login-card p { color: var(--muted); font-size: 14px; margin-bottom: 24px; }
+    .form-group { display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; }
+    .form-group label { font-size: 13px; color: var(--muted); }
+    .alert {
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      margin-bottom: 14px;
+    }
+    .alert-error { background: rgba(239,68,68,0.15); border: 1px solid rgba(239,68,68,0.4); color: #fca5a5; }
+    .alert-success { background: rgba(16,185,129,0.15); border: 1px solid rgba(16,185,129,0.4); color: #6ee7b7; }
+
+    /* App Shell */
+    #app-view { display: flex; flex-direction: column; height: 100vh; }
+    header.topbar {
+      height: 58px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 20px;
+      flex-shrink: 0;
+    }
+    .topbar-left { display: flex; align-items: center; gap: 16px; }
+    .brand { font-weight: 700; font-size: 16px; display: flex; align-items: center; gap: 8px; }
+    .nav-tabs { display: flex; gap: 6px; }
+    .nav-tab {
+      background: transparent;
+      color: var(--muted);
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: 14px;
+    }
+    .nav-tab.active { background: var(--surface-2); color: var(--text); }
+    .nav-tab:hover:not(.active) { color: var(--text); }
+    .topbar-right { display: flex; align-items: center; gap: 12px; font-size: 13px; }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+    .badge-admin { background: rgba(59,130,246,0.2); color: #93c5fd; border: 1px solid rgba(59,130,246,0.4); }
+    .badge-user { background: rgba(16,185,129,0.2); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.4); }
+    .badge-off { background: rgba(239,68,68,0.2); color: #fca5a5; }
+
+    /* Chat Page */
+    #page-chat {
+      flex: 1;
+      display: flex;
+      min-height: 0;
+    }
+    .chat-sidebar {
+      width: 260px;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      flex-shrink: 0;
+      overflow-y: auto;
+    }
+    .chat-sidebar h3 { font-size: 13px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+    .chat-main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      min-height: 0;
+    }
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .msg {
+      max-width: 820px;
+      padding: 14px 18px;
+      border-radius: 12px;
+      font-size: 14px;
+      word-break: break-word;
+    }
+    .msg-user {
+      align-self: flex-end;
+      background: var(--primary);
+      color: #fff;
+      border-bottom-right-radius: 4px;
+      white-space: pre-wrap;
+    }
+    .msg-assistant {
+      align-self: flex-start;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-bottom-left-radius: 4px;
+      width: 100%;
+    }
+    .msg-assistant p { margin: 0 0 10px; }
+    .msg-assistant p:last-child { margin-bottom: 0; }
+    .msg-assistant h1, .msg-assistant h2, .msg-assistant h3, .msg-assistant h4 {
+      margin: 14px 0 8px;
+      line-height: 1.35;
+      color: #f8fafc;
+    }
+    .msg-assistant h1 { font-size: 19px; }
+    .msg-assistant h2 { font-size: 17px; }
+    .msg-assistant h3 { font-size: 15px; }
+    .msg-assistant h4 { font-size: 14px; }
+    .msg-assistant code {
+      background: var(--bg);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-family: Consolas, monospace;
+      font-size: 13px;
+      color: #93c5fd;
+    }
+    .msg-assistant pre {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 12px 14px;
+      border-radius: 8px;
+      overflow-x: auto;
+      margin: 10px 0;
+    }
+    .msg-assistant pre code { background: transparent; padding: 0; color: #e2e8f0; }
+    .msg-assistant blockquote {
+      border-left: 3px solid var(--primary);
+      background: rgba(59,130,246,0.08);
+      padding: 8px 12px;
+      margin: 10px 0;
+      border-radius: 0 6px 6px 0;
+      color: #cbd5e1;
+    }
+    .msg-assistant table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 10px 0;
+      font-size: 13px;
+      background: var(--bg);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .msg-assistant th, .msg-assistant td {
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      text-align: left;
+    }
+    .msg-assistant th { background: var(--surface-2); color: #f8fafc; }
+    .msg-assistant hr { border: none; border-top: 1px solid var(--border); margin: 14px 0; }
+    .msg-assistant ul, .msg-assistant ol { padding-left: 22px; margin: 6px 0 10px; }
+    .msg-assistant li { margin: 4px 0; }
+    .msg-assistant a { color: #60a5fa; text-decoration: underline; }
+    .streaming-cursor::after {
+      content: "▋";
+      display: inline-block;
+      margin-left: 2px;
+      color: var(--primary);
+      animation: blink 1s steps(2, start) infinite;
+    }
+    @keyframes blink { to { visibility: hidden; } }
+    .typing-dots {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 20px;
+    }
+    .typing-dots span {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--muted);
+      animation: dotPulse 1.2s infinite ease-in-out;
+    }
+    .typing-dots span:nth-child(2) { animation-delay: 0.2s; }
+    .typing-dots span:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes dotPulse {
+      0%, 80%, 100% { opacity: 0.25; transform: scale(0.85); }
+      40% { opacity: 1; transform: scale(1.1); }
+    }
+    .chat-input-bar {
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      padding: 14px 24px;
+      display: flex;
+      gap: 10px;
+      align-items: flex-end;
+    }
+    .chat-input-bar textarea {
+      flex: 1;
+      resize: none;
+      min-height: 44px;
+      max-height: 140px;
+    }
+    .empty-state {
+      margin: auto;
+      text-align: center;
+      color: var(--muted);
+      max-width: 460px;
+    }
+    .empty-state h2 { color: var(--text); font-size: 20px; margin-bottom: 8px; }
+
+    /* Admin Page */
+    #page-admin {
+      flex: 1;
+      overflow-y: auto;
+      padding: 24px;
+    }
+    .admin-container { max-width: 1100px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; }
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+    }
+    .stat-card .label { font-size: 12px; color: var(--muted); }
+    .stat-card .value { font-size: 26px; font-weight: 700; margin-top: 4px; }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .panel h2 { font-size: 16px; }
+    .inline-form { display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end; }
+    .inline-form .form-group { margin-bottom: 0; flex: 1; min-width: 160px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 12px; }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 600; font-size: 12px; }
+    .table-wrap { overflow-x: auto; }
+
+    @media (max-width: 768px) {
+      #page-chat { flex-direction: column; }
+      .chat-sidebar { width: 100%; border-right: none; border-bottom: 1px solid var(--border); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 1. LOGIN VIEW -->
+  <section id="login-view">
+    <div class="login-card">
+      <h1>🔬 實驗室 RAG 系統</h1>
+      <p>請輸入帳號與密碼登入知識庫查詢系統</p>
+      <div id="login-error" class="alert alert-error hidden"></div>
+      <form id="login-form">
+        <div class="form-group">
+          <label for="login-username">帳號</label>
+          <input id="login-username" type="text" placeholder="請輸入帳號" required autocomplete="username" />
+        </div>
+        <div class="form-group">
+          <label for="login-password">密碼</label>
+          <input id="login-password" type="password" placeholder="請輸入密碼" required autocomplete="current-password" />
+        </div>
+        <button id="login-submit" type="submit" class="btn-primary" style="width:100%;">登入</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- 2. MAIN APP SHELL -->
+  <section id="app-view" class="hidden">
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="brand">🔬 Lab RAG</div>
+        <nav class="nav-tabs">
+          <button id="tab-chat" class="nav-tab active" onclick="switchPage('chat')">💬 知識庫對話</button>
+          <button id="tab-admin" class="nav-tab hidden" onclick="switchPage('admin')">🛠️ 管理員後台</button>
+        </nav>
+      </div>
+      <div class="topbar-right">
+        <span id="user-display"></span>
+        <span id="role-badge" class="badge"></span>
+        <button class="btn-secondary btn-sm" onclick="logout()">登出</button>
+      </div>
+    </header>
+
+    <!-- 2A. CHAT PAGE -->
+    <main id="page-chat">
+      <aside class="chat-sidebar">
+        <div>
+          <h3>檢索設定</h3>
+        </div>
+        <div class="form-group">
+          <label for="chat-project">專案範圍</label>
+          <select id="chat-project">
+            <option value="">全部專案</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="chat-mode">查詢模式</label>
+          <select id="chat-mode">
+            <option value="rag">RAG 完整問答（gemma4:e4b）</option>
+            <option value="retrieve">僅檢索原文段落（不經 LLM）</option>
+          </select>
+        </div>
+        <button class="btn-secondary" onclick="clearChat()">🗑️ 清除對話紀錄</button>
+        <div style="margin-top:auto; font-size:12px; color:var(--muted);">
+          <div>API 文件：<a href="/docs" target="_blank" style="color:#93c5fd;">/docs</a></div>
+        </div>
+      </aside>
+
+      <div class="chat-main">
+        <div id="chat-messages" class="chat-messages">
+          <div id="chat-empty" class="empty-state">
+            <h2>歡迎使用實驗室知識庫</h2>
+            <p>輸入任何關於實驗室文件、GPU Server、RustDesk 或論文筆記的問題，系統會自動混合檢索並附上引用來源。</p>
+          </div>
+        </div>
+        <form id="chat-form" class="chat-input-bar">
+          <textarea id="chat-input" rows="1" placeholder="輸入您的問題...（Enter 送出，Shift+Enter 換行）" required></textarea>
+          <button id="chat-send" type="submit" class="btn-primary">送出</button>
+        </form>
+      </div>
+    </main>
+
+    <!-- 2B. ADMIN PAGE (admin only) -->
+    <main id="page-admin" class="hidden">
+      <div class="admin-container">
+        <div class="stats-grid">
+          <div class="stat-card"><div class="label">已索引文件數</div><div id="stat-docs" class="value">-</div></div>
+          <div class="stat-card"><div class="label">Parent Chunks</div><div id="stat-parents" class="value">-</div></div>
+          <div class="stat-card"><div class="label">Child Vectors</div><div id="stat-children" class="value">-</div></div>
+        </div>
+
+        <div id="admin-alert" class="alert hidden"></div>
+
+        <!-- Upload & Ingest Panel -->
+        <div class="panel">
+          <div class="panel-header">
+            <h2>📤 上傳檔案並立即 Embedding 入庫</h2>
+            <button id="btn-sync" class="btn-secondary" onclick="triggerIngest()">🔄 增量同步 data/raw/</button>
+          </div>
+          <form id="upload-form" class="inline-form">
+            <div class="form-group">
+              <label for="upload-project">專案資料夾名稱</label>
+              <input id="upload-project" type="text" value="lab_guides" required />
+            </div>
+            <div class="form-group" style="flex:2;">
+              <label for="upload-file">選擇檔案（.pdf / .md / .markdown）</label>
+              <input id="upload-file" type="file" accept=".pdf,.md,.markdown" required />
+            </div>
+            <button id="btn-upload" type="submit" class="btn-primary">上傳並入庫</button>
+          </form>
+        </div>
+
+        <!-- Indexed Documents Panel -->
+        <div class="panel">
+          <div class="panel-header">
+            <h2>📚 已入庫文件清單</h2>
+            <button class="btn-secondary btn-sm" onclick="loadAdminData()">重新整理</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>檔名</th>
+                  <th>專案</th>
+                  <th>類型</th>
+                  <th>年份</th>
+                  <th>操作</th>
+                </tr>
+              </thead>
+              <tbody id="docs-tbody">
+                <tr><td colspan="5" style="color:var(--muted);">載入中...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- User Management Panel -->
+        <div class="panel">
+          <div class="panel-header">
+            <h2>👥 使用者帳號與權限管理</h2>
+          </div>
+          <form id="create-user-form" class="inline-form">
+            <div class="form-group">
+              <label for="new-username">新帳號</label>
+              <input id="new-username" type="text" placeholder="例如：member1" required />
+            </div>
+            <div class="form-group">
+              <label for="new-password">密碼（至少 6 碼）</label>
+              <input id="new-password" type="password" minlength="6" placeholder="••••••" required />
+            </div>
+            <div class="form-group" style="max-width:150px;">
+              <label for="new-role">角色</label>
+              <select id="new-role">
+                <option value="user">user（僅查詢）</option>
+                <option value="admin">admin（管理者）</option>
+              </select>
+            </div>
+            <button type="submit" class="btn-primary">建立帳號</button>
+          </form>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>帳號</th>
+                  <th>角色</th>
+                  <th>狀態</th>
+                  <th>最後登入</th>
+                  <th>操作</th>
+                </tr>
+              </thead>
+              <tbody id="users-tbody">
+                <tr><td colspan="5" style="color:var(--muted);">載入中...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </main>
+  </section>
+
+  <script>
+    const TOKEN_KEY = "lab_rag_access_token";
+    let currentUser = null;
+    let chatHistory = [];
+
+    function getToken() { return localStorage.getItem(TOKEN_KEY) || ""; }
+    function setToken(t) { localStorage.setItem(TOKEN_KEY, t); }
+    function clearToken() { localStorage.removeItem(TOKEN_KEY); }
+
+    async function apiFetch(path, options = {}) {
+      const headers = Object.assign({}, options.headers || {});
+      const token = getToken();
+      if (token) headers["Authorization"] = `Bearer ${token}`;
+      const res = await fetch(path, { ...options, headers });
+      if (res.status === 401 && path !== "/auth/login") {
+        logout();
+        throw new Error("登入已逾時，請重新登入。");
+      }
+      return res;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    }
+
+    function renderInlineMarkdown(str) {
+      let s = escapeHtml(str);
+      // Inline code first (protect content inside backticks)
+      const codeSpans = [];
+      s = s.replace(/`([^`\n]+)`/g, (_, code) => {
+        const idx = codeSpans.length;
+        codeSpans.push(`<code>${code}</code>`);
+        return `@@CODE${idx}@@`;
+      });
+      // Links [text](url)
+      s = s.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+      // Bold **text** and __text__
+      s = s.replace(/\*\*([^*\n]+)\*\*/g, "<strong>$1</strong>");
+      s = s.replace(/__([^_\n]+)__/g, "<strong>$1</strong>");
+      // Italic *text*
+      s = s.replace(/(?<!\*)\*([^*\n]+)\*(?!\*)/g, "<em>$1</em>");
+      // Citation tags [1], [2]
+      s = s.replace(/\[(\d+)\]/g, '<code>[$1]</code>');
+      // Restore code spans
+      s = s.replace(/@@CODE(\d+)@@/g, (_, idx) => codeSpans[Number(idx)]);
+      return s;
+    }
+
+    function renderMarkdown(md) {
+      const lines = String(md || "").replace(/\r\n/g, "\n").split("\n");
+      const out = [];
+      let i = 0;
+
+      while (i < lines.length) {
+        const line = lines[i];
+
+        // Fenced code block
+        const fence = line.match(/^```(\w*)/);
+        if (fence) {
+          const codeLines = [];
+          i++;
+          while (i < lines.length && !lines[i].startsWith("```")) {
+            codeLines.push(lines[i]);
+            i++;
+          }
+          i++; // skip closing fence
+          out.push(`<pre><code>${escapeHtml(codeLines.join("\n"))}</code></pre>`);
+          continue;
+        }
+
+        // Blank line
+        if (!line.trim()) {
+          i++;
+          continue;
+        }
+
+        // Horizontal rule
+        if (/^\s*([-*_])\1{2,}\s*$/.test(line)) {
+          out.push("<hr>");
+          i++;
+          continue;
+        }
+
+        // Headings # .. ###### (handles partial streaming lines like "### " safely)
+        const heading = line.match(/^(#{1,6})(?:\s+(.*)|\s*)$/);
+        if (heading) {
+          const lvl = Math.min(heading[1].length, 4);
+          const titleText = (heading[2] || "").trim();
+          out.push(`<h${lvl}>${renderInlineMarkdown(titleText || "\u00a0")}</h${lvl}>`);
+          i++;
+          continue;
+        }
+
+        // Markdown table
+        if (
+          i + 1 < lines.length &&
+          line.includes("|") &&
+          /^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)+\|?\s*$/.test(lines[i + 1])
+        ) {
+          const parseCells = (row) =>
+            row.trim().replace(/^\|/, "").replace(/\|$/, "").split("|").map((c) => c.trim());
+          const headers = parseCells(line);
+          i += 2;
+          const rows = [];
+          while (i < lines.length && lines[i].trim() && lines[i].includes("|")) {
+            rows.push(parseCells(lines[i]));
+            i++;
+          }
+          const thead = "<thead><tr>" + headers.map((h) => `<th>${renderInlineMarkdown(h)}</th>`).join("") + "</tr></thead>";
+          const tbody = "<tbody>" + rows.map((r) => "<tr>" + r.map((c) => `<td>${renderInlineMarkdown(c)}</td>`).join("") + "</tr>").join("") + "</tbody>";
+          out.push(`<table>${thead}${tbody}</table>`);
+          continue;
+        }
+
+        // Blockquote
+        if (/^\s*>\s?/.test(line)) {
+          const qLines = [];
+          while (i < lines.length && /^\s*>\s?/.test(lines[i])) {
+            qLines.push(lines[i].replace(/^\s*>\s?/, ""));
+            i++;
+          }
+          out.push(`<blockquote>${qLines.map((l) => renderInlineMarkdown(l)).join("<br>")}</blockquote>`);
+          continue;
+        }
+
+        // Unordered list (- or *)
+        if (/^\s*[-*•]\s+/.test(line)) {
+          const items = [];
+          while (i < lines.length && /^\s*[-*•]\s+/.test(lines[i])) {
+            items.push(`<li>${renderInlineMarkdown(lines[i].replace(/^\s*[-*•]\s+/, ""))}</li>`);
+            i++;
+          }
+          out.push(`<ul>${items.join("")}</ul>`);
+          continue;
+        }
+
+        // Ordered list (1. 2. ...)
+        if (/^\s*\d+\.\s+/.test(line)) {
+          const items = [];
+          while (i < lines.length && /^\s*\d+\.\s+/.test(lines[i])) {
+            items.push(`<li>${renderInlineMarkdown(lines[i].replace(/^\s*\d+\.\s+/, ""))}</li>`);
+            i++;
+          }
+          out.push(`<ol>${items.join("")}</ol>`);
+          continue;
+        }
+
+        // Paragraph (always consumes at least 1 line so i strictly advances)
+        const pLines = [lines[i]];
+        i++;
+        while (
+          i < lines.length &&
+          lines[i].trim() &&
+          !/^(#{1,6}(?:\s|$)|```|\s*[-*•]\s+|\s*\d+\.\s+|\s*>\s?|\s*([-*_])\1{2,}\s*$)/.test(lines[i])
+        ) {
+          pLines.push(lines[i]);
+          i++;
+        }
+        out.push(`<p>${pLines.map((l) => renderInlineMarkdown(l)).join("<br>")}</p>`);
+      }
+
+      return out.join("");
+    }
+
+    function showAdminAlert(msg, isError = false) {
+      const el = document.getElementById("admin-alert");
+      el.textContent = msg;
+      el.className = `alert ${isError ? "alert-error" : "alert-success"}`;
+      el.classList.remove("hidden");
+      setTimeout(() => el.classList.add("hidden"), 6000);
+    }
+
+    function switchPage(page) {
+      if (page === "admin" && (!currentUser || currentUser.role !== "admin")) return;
+      document.getElementById("page-chat").classList.toggle("hidden", page !== "chat");
+      document.getElementById("page-admin").classList.toggle("hidden", page !== "admin");
+      document.getElementById("tab-chat").classList.toggle("active", page === "chat");
+      document.getElementById("tab-admin").classList.toggle("active", page === "admin");
+      if (page === "admin") loadAdminData();
+    }
+
+    function logout() {
+      clearToken();
+      currentUser = null;
+      chatHistory = [];
+      document.getElementById("app-view").classList.add("hidden");
+      document.getElementById("login-view").classList.remove("hidden");
+      document.getElementById("login-password").value = "";
+    }
+
+    async function initApp() {
+      const token = getToken();
+      if (!token) return;
+      try {
+        const res = await apiFetch("/auth/me");
+        if (!res.ok) { logout(); return; }
+        currentUser = await res.json();
+        document.getElementById("login-view").classList.add("hidden");
+        document.getElementById("app-view").classList.remove("hidden");
+        document.getElementById("user-display").textContent = currentUser.username;
+        const badge = document.getElementById("role-badge");
+        badge.textContent = currentUser.role;
+        badge.className = `badge ${currentUser.role === "admin" ? "badge-admin" : "badge-user"}`;
+        document.getElementById("tab-admin").classList.toggle("hidden", currentUser.role !== "admin");
+        await loadProjectOptions();
+        switchPage("chat");
+      } catch {
+        logout();
+      }
+    }
+
+    async function loadProjectOptions() {
+      const res = await apiFetch("/v1/models");
+      if (!res.ok) return;
+      const data = await res.json();
+      const select = document.getElementById("chat-project");
+      const current = select.value;
+      select.innerHTML = '<option value="">全部專案</option>';
+      for (const m of data.data || []) {
+        if (m.id.includes("/")) {
+          const proj = m.id.split("/").slice(1).join("/");
+          const opt = document.createElement("option");
+          opt.value = proj;
+          opt.textContent = proj;
+          select.appendChild(opt);
+        }
+      }
+      select.value = current;
+    }
+
+    // Login Form
+    document.getElementById("login-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const errBox = document.getElementById("login-error");
+      errBox.classList.add("hidden");
+      const btn = document.getElementById("login-submit");
+      btn.disabled = true;
+      btn.textContent = "登入中...";
+      try {
+        const res = await fetch("/auth/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            username: document.getElementById("login-username").value.trim(),
+            password: document.getElementById("login-password").value,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          errBox.textContent = data.detail || "登入失敗";
+          errBox.classList.remove("hidden");
+          return;
+        }
+        setToken(data.access_token);
+        await initApp();
+      } catch (err) {
+        errBox.textContent = "無法連線至伺服器：" + err.message;
+        errBox.classList.remove("hidden");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "登入";
+      }
+    });
+
+    // Chat Helpers
+    function appendMessage(role, contentHtml) {
+      const empty = document.getElementById("chat-empty");
+      if (empty) empty.remove();
+      const box = document.getElementById("chat-messages");
+      const div = document.createElement("div");
+      div.className = `msg ${role === "user" ? "msg-user" : "msg-assistant"}`;
+      if (role === "user") div.textContent = contentHtml;
+      else div.innerHTML = contentHtml;
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+      return div;
+    }
+
+    function clearChat() {
+      chatHistory = [];
+      document.getElementById("chat-messages").innerHTML = `
+        <div id="chat-empty" class="empty-state">
+          <h2>歡迎使用實驗室知識庫</h2>
+          <p>輸入任何關於實驗室文件、GPU Server、RustDesk 或論文筆記的問題，系統會自動混合檢索並附上引用來源。</p>
+        </div>`;
+    }
+
+    const chatInput = document.getElementById("chat-input");
+    chatInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        document.getElementById("chat-form").requestSubmit();
+      }
+    });
+
+    document.getElementById("chat-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const query = chatInput.value.trim();
+      if (!query) return;
+
+      chatInput.value = "";
+      const sendBtn = document.getElementById("chat-send");
+      sendBtn.disabled = true;
+
+      appendMessage("user", query);
+      const assistantEl = appendMessage(
+        "assistant",
+        '<div style="display:inline-flex;align-items:center;gap:8px;color:var(--muted);font-size:13px;"><span>思考中</span><div class="typing-dots"><span></span><span></span><span></span></div></div>'
+      );
+      const project = document.getElementById("chat-project").value;
+      const mode = document.getElementById("chat-mode").value;
+
+      try {
+        if (mode === "retrieve") {
+          const res = await apiFetch("/v1/retrieve", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ query, project: project || null }),
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.detail || "檢索失敗");
+          if (data.refused || !data.results.length) {
+            assistantEl.innerHTML = renderMarkdown(data.refusal_reason || "查無相關段落。");
+          } else {
+            const parts = data.results.map((r) =>
+              `### [${r.citation_id}] \`${r.file_name}\`（專案：\`${r.project}\`｜章節：${r.section_path}｜分數：\`${r.score}\`）\n\n${r.content}`
+            );
+            assistantEl.innerHTML = renderMarkdown(parts.join("\n\n---\n\n"));
+          }
+        } else {
+          const modelId = project ? `lab-rag/${project}` : "lab-rag";
+          const outgoingMessages = [...chatHistory, { role: "user", content: query }];
+          const res = await apiFetch("/v1/chat/completions", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "Accept": "text/event-stream",
+            },
+            body: JSON.stringify({
+              model: modelId,
+              stream: true,
+              messages: outgoingMessages,
+            }),
+          });
+          if (!res.ok) {
+            const errData = await res.json().catch(() => ({}));
+            throw new Error(errData.detail || `HTTP ${res.status}`);
+          }
+
+          const reader = res.body.getReader();
+          const decoder = new TextDecoder("utf-8");
+          let buffer = "";
+          let fullText = "";
+          let renderScheduled = false;
+
+          const flushRender = () => {
+            renderScheduled = false;
+            assistantEl.innerHTML = renderMarkdown(fullText);
+            const box = document.getElementById("chat-messages");
+            box.scrollTop = box.scrollHeight;
+          };
+
+          const scheduleRender = () => {
+            if (!renderScheduled) {
+              renderScheduled = true;
+              requestAnimationFrame(flushRender);
+            }
+          };
+
+          while (true) {
+            const { value, done } = await reader.read();
+            if (done) break;
+            buffer += decoder.decode(value, { stream: true });
+            const events = buffer.split("\n\n");
+            buffer = events.pop() || "";
+
+            for (const eventBlock of events) {
+              for (const line of eventBlock.split("\n")) {
+                const trimmed = line.trim();
+                if (!trimmed.startsWith("data:")) continue;
+                const payload = trimmed.slice(5).trim();
+                if (payload === "[DONE]") continue;
+                try {
+                  const parsed = JSON.parse(payload);
+                  const delta = parsed.choices?.[0]?.delta?.content;
+                  if (delta) {
+                    if (!fullText) assistantEl.classList.add("streaming-cursor");
+                    fullText += delta;
+                    scheduleRender();
+                  }
+                } catch {}
+              }
+            }
+          }
+          if (fullText) flushRender();
+          assistantEl.classList.remove("streaming-cursor");
+          if (fullText) {
+            // Strip appended citation footer from history so follow-up context stays clean
+            const cleanReply = fullText.split("\n\n---\n### 引用來源")[0].trim();
+            chatHistory.push({ role: "user", content: query });
+            chatHistory.push({ role: "assistant", content: cleanReply });
+            if (chatHistory.length > 20) chatHistory = chatHistory.slice(-20);
+          } else {
+            assistantEl.textContent = "（無回覆內容）";
+          }
+        }
+      } catch (err) {
+        assistantEl.classList.remove("streaming-cursor");
+        assistantEl.innerHTML = `<span style="color:#fca5a5;">錯誤：${escapeHtml(err.message)}</span>`;
+      } finally {
+        sendBtn.disabled = false;
+        chatInput.focus();
+      }
+    });
+
+    // Admin Page Functions
+    async function loadAdminData() {
+      try {
+        const [hRes, dRes, uRes] = await Promise.all([
+          apiFetch("/health"),
+          apiFetch("/v1/documents"),
+          apiFetch("/auth/users"),
+        ]);
+        if (hRes.ok) {
+          const h = await hRes.json();
+          document.getElementById("stat-docs").textContent = h.documents;
+          document.getElementById("stat-parents").textContent = h.parent_chunks;
+          document.getElementById("stat-children").textContent = h.child_vectors;
+        }
+        if (dRes.ok) {
+          const d = await dRes.json();
+          const tbody = document.getElementById("docs-tbody");
+          if (!d.documents.length) {
+            tbody.innerHTML = '<tr><td colspan="5" style="color:var(--muted);">目前尚無已索引文件</td></tr>';
+          } else {
+            tbody.innerHTML = d.documents.map((doc) => `
+              <tr>
+                <td><code>${escapeHtml(doc.file_name)}</code></td>
+                <td>${escapeHtml(doc.project)}</td>
+                <td>${escapeHtml(doc.doc_type)}</td>
+                <td>${doc.year ?? "-"}</td>
+                <td><button class="btn-danger btn-sm" onclick="deleteDoc('${escapeHtml(doc.doc_id)}', '${escapeHtml(doc.file_name)}')">刪除索引</button></td>
+              </tr>
+            `).join("");
+          }
+        }
+        if (uRes.ok) {
+          const u = await uRes.json();
+          const tbody = document.getElementById("users-tbody");
+          tbody.innerHTML = u.users.map((usr) => {
+            const activeBadge = usr.is_active
+              ? '<span class="badge badge-user">啟用</span>'
+              : '<span class="badge badge-off">停用</span>';
+            const roleBadge = `<span class="badge ${usr.role === "admin" ? "badge-admin" : "badge-user"}">${usr.role}</span>`;
+            const isSelf = usr.username === currentUser.username;
+            const toggleLabel = usr.is_active ? "停用" : "啟用";
+            return `
+              <tr>
+                <td><code>${escapeHtml(usr.username)}</code></td>
+                <td>${roleBadge}</td>
+                <td>${activeBadge}</td>
+                <td style="color:var(--muted);">${usr.last_login_at ? usr.last_login_at.slice(0, 19).replace("T", " ") : "-"}</td>
+                <td>
+                  ${isSelf ? '<span style="color:var(--muted);font-size:12px;">目前帳號</span>' : `
+                    <button class="btn-secondary btn-sm" onclick="toggleUserActive('${escapeHtml(usr.username)}', ${!usr.is_active})">${toggleLabel}</button>
+                    <button class="btn-secondary btn-sm" onclick="toggleUserRole('${escapeHtml(usr.username)}', '${usr.role === "admin" ? "user" : "admin"}')">切換角色</button>
+                  `}
+                </td>
+              </tr>
+            `;
+          }).join("");
+        }
+        await loadProjectOptions();
+      } catch (err) {
+        showAdminAlert("載入管理資料失敗：" + err.message, true);
+      }
+    }
+
+    document.getElementById("upload-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const fileInput = document.getElementById("upload-file");
+      const project = document.getElementById("upload-project").value.trim() || "general";
+      if (!fileInput.files.length) return;
+
+      const btn = document.getElementById("btn-upload");
+      btn.disabled = true;
+      btn.textContent = "解析與 Embedding 中...";
+      try {
+        const fd = new FormData();
+        fd.append("file", fileInput.files[0]);
+        fd.append("project", project);
+        const res = await apiFetch("/v1/upload", { method: "POST", body: fd });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "上傳失敗");
+        fileInput.value = "";
+        showAdminAlert(`入庫成功：${data.saved_path}（新增 ${data.added}、更新 ${data.modified}、建立 ${data.child_chunks_created} 個檢索區塊）`);
+        await loadAdminData();
+      } catch (err) {
+        showAdminAlert("上傳失敗：" + err.message, true);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "上傳並入庫";
+      }
+    });
+
+    async function triggerIngest() {
+      const btn = document.getElementById("btn-sync");
+      btn.disabled = true;
+      btn.textContent = "同步中...";
+      try {
+        const res = await apiFetch("/v1/ingest", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ force: false }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "同步失敗");
+        showAdminAlert(`增量同步完成：新增 ${data.added}、更新 ${data.modified}、刪除 ${data.deleted}、未變更 ${data.unchanged}`);
+        await loadAdminData();
+      } catch (err) {
+        showAdminAlert("同步失敗：" + err.message, true);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "🔄 增量同步 data/raw/";
+      }
+    }
+
+    async function deleteDoc(docId, fileName) {
+      if (!confirm(`確定要刪除「${fileName}」的向量索引嗎？（原始檔案仍會保留於硬碟）`)) return;
+      try {
+        const res = await apiFetch(`/v1/documents/${encodeURIComponent(docId)}`, { method: "DELETE" });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "刪除失敗");
+        showAdminAlert(`已刪除索引：${fileName}`);
+        await loadAdminData();
+      } catch (err) {
+        showAdminAlert("刪除失敗：" + err.message, true);
+      }
+    }
+
+    document.getElementById("create-user-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const username = document.getElementById("new-username").value.trim();
+      const password = document.getElementById("new-password").value;
+      const role = document.getElementById("new-role").value;
+      try {
+        const res = await apiFetch("/auth/users", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ username, password, role }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "建立失敗");
+        document.getElementById("new-username").value = "";
+        document.getElementById("new-password").value = "";
+        showAdminAlert(`已建立帳號：${username}（${role}）`);
+        await loadAdminData();
+      } catch (err) {
+        showAdminAlert("建立帳號失敗：" + err.message, true);
+      }
+    });
+
+    async function toggleUserActive(username, isActive) {
+      try {
+        const res = await apiFetch(`/auth/users/${encodeURIComponent(username)}`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ is_active: isActive }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "更新失敗");
+        showAdminAlert(`已${isActive ? "啟用" : "停用"}帳號：${username}`);
+        await loadAdminData();
+      } catch (err) {
+        showAdminAlert("更新失敗：" + err.message, true);
+      }
+    }
+
+    async function toggleUserRole(username, newRole) {
+      try {
+        const res = await apiFetch(`/auth/users/${encodeURIComponent(username)}`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ role: newRole }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "更新失敗");
+        showAdminAlert(`已將 ${username} 角色更新為 ${newRole}`);
+        await loadAdminData();
+      } catch (err) {
+        showAdminAlert("更新失敗：" + err.message, true);
+      }
+    }
+
+    initApp();
+  </script>
+</body>
+</html>
