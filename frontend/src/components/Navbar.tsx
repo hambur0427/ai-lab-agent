@@ -66,7 +66,7 @@ export function Navbar() {
               <span>管理後台</span>
             </Link>
           )}
-        </nav>
+        {user.role === "admin" && <Link className="px-3 py-2 text-sm font-semibold text-[#396558]" href="/admin/agents/">Agents</Link>}</nav>
       </div>
 
       <div className="flex items-center gap-3">
@@ -87,3 +87,4 @@ export function Navbar() {
     </header>
   );
 }
+

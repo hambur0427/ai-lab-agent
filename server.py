@@ -249,6 +249,8 @@ def require_admin(user: AuthenticatedUser = Depends(require_user)) -> Authentica
 
 from src.governance import install
 install(app, state, settings, require_admin)
+from src.registry import install_registry
+install_registry(app, require_admin)
 
 
 def _sanitize_segment(raw: str, fallback: str) -> str:
@@ -1083,4 +1085,5 @@ if __name__ == "__main__":
         port=settings.api_port,
         reload=False,
     )
+
 
