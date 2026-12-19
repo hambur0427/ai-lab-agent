@@ -39,83 +39,9 @@ flowchart TD
 
 ## 資料流程圖 DFD
 
-下圖呈現目前程式中主要的資料處理、儲存與跨系統資料流。虛線框表示系統邊界，圓角節點表示處理程序，方框表示外部實體，資料庫符號表示資料儲存。箭頭旁的文字表示資料內容或存取介面。
+下圖依照系統現況繪製。箭頭表示資料流，虛線表示系統邊界。圖中的授權檢查與信箱配置依各服務實際設定執行。
 
-```mermaid
-flowchart LR
-    U[使用者／管理員]
-    A[外部 Agent]
-    G[Gmail / Google OAuth]
-    M[GB10 模型服務]
-
-    subgraph LAB["系統邊界｜Lab Agent Service"]
-        direction TB
-        P1([1. 身分驗證與權限檢查])
-        P2([2. 文件解析與索引])
-        P3([3. 查詢分析與檢索])
-        P4([4. 回答生成])
-        P5([5. Agent 名錄管理])
-        P6([6. Gmail 郵件整合])
-        P7([7. 本地 Agent Mail])
-
-        D1[(D1 帳號與應用資料｜SQLite)]
-        D2[(D2 文件及父段落｜SQLite)]
-        D3[(D3 子片段向量與索引｜Qdrant)]
-        D4[(D4 Agent 名錄與操作紀錄｜SQLite)]
-        D5[(D5 本地 Agent 郵件｜SQLite)]
-        D6[(D6 權限政策｜本機檔案)]
-    end
-
-    subgraph MAIL["系統邊界｜Stalwart Mail Server"]
-        P8([8. 信箱與 API Key 配置])
-        D7[(D7 信箱與郵件資料)]
-    end
-
-    U -->|登入資料、文件或查詢｜Web / API| P1
-    A -->|Registry Token、探索與心跳｜API| P5
-    P1 -->|帳號驗證資料| D1
-    D1 -->|帳號與角色| P1
-    D6 -->|專案授權政策｜啟用時| P1
-    P1 -->|已驗證的文件| P2
-    P1 -->|已驗證的查詢| P3
-    P1 -->|管理員指令| P5
-    P1 -->|郵件查詢| P6
-    P1 -->|郵件請求| P7
-
-    P2 -->|文件內容| M
-    M -->|向量| P2
-    P2 -->|文件資訊與父段落| D2
-    P2 -->|子片段與向量| D3
-    P3 -->|查詢文字| M
-    M -->|查詢向量| P3
-    P3 -->|檢索條件| D3
-    D3 -->|候選片段| P3
-    P3 -->|段落識別碼| D2
-    D2 -->|授權參考段落| P3
-    P3 -->|查詢與參考內容| P4
-    P4 -->|提示與參考內容| M
-    M -->|生成內容| P4
-    P4 -->|回答與引用| U
-
-    P5 -->|Agent 資料、心跳及操作事件| D4
-    D4 -->|名錄與狀態| P5
-    P5 -->|名錄與狀態｜API| A
-    P5 -->|信箱與金鑰配置｜SSH 受限指令| P8
-    P8 -->|帳號、金鑰與郵件| D7
-    P8 -->|配置結果及新金鑰| P5
-    P5 -->|管理結果與一次性憑證| U
-
-    P6 -->|OAuth 授權及郵件查詢｜HTTPS| G
-    G -->|授權結果與郵件內容| P6
-    P6 -->|OAuth Token| D1
-    P6 -->|郵件查詢結果| U
-    P7 -->|本地郵件與規則| D5
-    D5 -->|郵件與規則| P7
-    P7 -->|郵件查詢結果| U
-
-    style LAB fill:#f8fafc,stroke:#64748b,stroke-dasharray: 6 4
-    style MAIL fill:#f8fafc,stroke:#64748b,stroke-dasharray: 6 4
-```
+![Lab Agent Service 資料流程圖](docs/dfd.svg)
 
 ### 資料流與存取介面
 
