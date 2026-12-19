@@ -56,14 +56,14 @@
 <text x="1185" y="230" font-family="Microsoft JhengHei,Noto Sans CJK TC,sans-serif" font-size="13" font-weight="400" fill="#506477" text-anchor="middle">提示與參考內容</text>
 <polyline points="1370,280 1000,280" fill="none" stroke="#5f7180" stroke-width="1.6" marker-end="url(#arrow)"/>
 <text x="1185" y="302" font-family="Microsoft JhengHei,Noto Sans CJK TC,sans-serif" font-size="13" font-weight="400" fill="#506477" text-anchor="middle">生成結果</text>
-<polyline points="950,310 950,350 320,350 320,310" fill="none" stroke="#5f7180" stroke-width="1.6" marker-end="url(#arrow)"/>
-<text x="720" y="342" font-family="Microsoft JhengHei,Noto Sans CJK TC,sans-serif" font-size="13" font-weight="400" fill="#506477" text-anchor="middle">回答與引用</text>
-<polyline points="320,310 320,398" fill="none" stroke="#5f7180" stroke-width="1.6" marker-end="url(#arrow)"/>
-<text x="350" y="365" font-family="Microsoft JhengHei,Noto Sans CJK TC,sans-serif" font-size="13" font-weight="400" fill="#506477" text-anchor="middle">帳號資料</text>
+<polyline points="950,210 950,175 400,175 370,230" fill="none" stroke="#5f7180" stroke-width="1.6" marker-end="url(#arrow)"/>
+<text x="720" y="168" font-family="Microsoft JhengHei,Noto Sans CJK TC,sans-serif" font-size="13" font-weight="400" fill="#506477" text-anchor="middle">回答與引用</text>
+<polyline points="300,306 300,398" fill="none" stroke="#5f7180" stroke-width="1.6" marker-end="url(#arrow)"/>
+<text x="349" y="370" font-family="Microsoft JhengHei,Noto Sans CJK TC,sans-serif" font-size="13" font-weight="400" fill="#506477" text-anchor="middle">帳號資料</text>
 <polyline points="525,304 525,398" fill="none" stroke="#5f7180" stroke-width="1.6" marker-end="url(#arrow)"/>
 <text x="484" y="363" font-family="Microsoft JhengHei,Noto Sans CJK TC,sans-serif" font-size="13" font-weight="400" fill="#506477" text-anchor="middle">文件與段落</text>
-<polyline points="575,304 760,375 760,398" fill="none" stroke="#5f7180" stroke-width="1.6" marker-end="url(#arrow)"/>
-<text x="680" y="354" font-family="Microsoft JhengHei,Noto Sans CJK TC,sans-serif" font-size="13" font-weight="400" fill="#506477" text-anchor="middle">向量／候選</text>
+<polyline points="580,300 760,360 760,398" fill="none" stroke="#5f7180" stroke-width="1.6" marker-end="url(#arrow)"/>
+<text x="685" y="343" font-family="Microsoft JhengHei,Noto Sans CJK TC,sans-serif" font-size="13" font-weight="400" fill="#506477" text-anchor="middle">向量／候選</text>
 <polyline points="180,680 430,680" fill="none" stroke="#5f7180" stroke-width="1.6" marker-end="url(#arrow)"/>
 <text x="305" y="664" font-family="Microsoft JhengHei,Noto Sans CJK TC,sans-serif" font-size="13" font-weight="400" fill="#506477" text-anchor="middle">心跳／探索</text>
 <polyline points="430,700 260,700 260,715 180,715" fill="none" stroke="#5f7180" stroke-width="1.6" marker-end="url(#arrow)"/>
@@ -72,17 +72,18 @@
 <text x="528" y="795" font-family="Microsoft JhengHei,Noto Sans CJK TC,sans-serif" font-size="13" font-weight="400" fill="#506477" text-anchor="middle">名錄與事件</text>
 <polyline points="520,650 560,590 1335,590 1335,650 1370,650" fill="none" stroke="#5f7180" stroke-width="1.6" marker-end="url(#arrow)"/>
 <text x="950" y="582" font-family="Microsoft JhengHei,Noto Sans CJK TC,sans-serif" font-size="13" font-weight="400" fill="#506477" text-anchor="middle">信箱配置</text>
-<polyline points="1370,670 1350,670 1350,765 530,765 520,711" fill="none" stroke="#5f7180" stroke-width="1.6" marker-end="url(#arrow)"/>
-<text x="820" y="758" font-family="Microsoft JhengHei,Noto Sans CJK TC,sans-serif" font-size="13" font-weight="400" fill="#506477" text-anchor="middle">配置結果／金鑰</text>
+<polyline points="1370,670 1340,670 1340,820 545,820 520,711" fill="none" stroke="#5f7180" stroke-width="1.6" marker-end="url(#arrow)"/>
+<text x="815" y="813" font-family="Microsoft JhengHei,Noto Sans CJK TC,sans-serif" font-size="13" font-weight="400" fill="#506477" text-anchor="middle">配置結果／金鑰</text>
 <polyline points="1040,730 1040,795 845,795 845,845" fill="none" stroke="#5f7180" stroke-width="1.6" marker-end="url(#arrow)"/>
 <text x="946" y="785" font-family="Microsoft JhengHei,Noto Sans CJK TC,sans-serif" font-size="13" font-weight="400" fill="#506477" text-anchor="middle">本地郵件</text>
 <polyline points="1090,700 1120,700 1120,845" fill="none" stroke="#5f7180" stroke-width="1.6" marker-end="url(#arrow)"/>
 <text x="1165" y="775" font-family="Microsoft JhengHei,Noto Sans CJK TC,sans-serif" font-size="13" font-weight="400" fill="#506477" text-anchor="middle">授權資料</text>
-<polyline points="1090,665 1250,665 1250,855 1370,855" fill="none" stroke="#5f7180" stroke-width="1.6" marker-end="url(#arrow)"/>
-<text x="1268" y="810" font-family="Microsoft JhengHei,Noto Sans CJK TC,sans-serif" font-size="13" font-weight="400" fill="#506477" text-anchor="middle">OAuth／查詢</text>
-<polyline points="1370,880 1270,880 1270,760 1090,705" fill="none" stroke="#5f7180" stroke-width="1.6" marker-end="url(#arrow)"/>
-<text x="1283" y="833" font-family="Microsoft JhengHei,Noto Sans CJK TC,sans-serif" font-size="13" font-weight="400" fill="#506477" text-anchor="middle">郵件結果</text>
-<polyline points="320,310 320,530 1040,530 1040,630" fill="none" stroke="#5f7180" stroke-width="1.6" marker-end="url(#arrow)"/>
-<text x="760" y="520" font-family="Microsoft JhengHei,Noto Sans CJK TC,sans-serif" font-size="13" font-weight="400" fill="#506477" text-anchor="middle">郵件請求</text>
+<polyline points="1090,670 1220,670 1220,855 1370,855" fill="none" stroke="#5f7180" stroke-width="1.6" marker-end="url(#arrow)"/>
+<text x="1263" y="823" font-family="Microsoft JhengHei,Noto Sans CJK TC,sans-serif" font-size="13" font-weight="400" fill="#506477" text-anchor="middle">OAuth／查詢</text>
+<polyline points="1370,880 1240,880 1240,750 1090,700" fill="none" stroke="#5f7180" stroke-width="1.6" marker-end="url(#arrow)"/>
+<text x="1284" y="902" font-family="Microsoft JhengHei,Noto Sans CJK TC,sans-serif" font-size="13" font-weight="400" fill="#506477" text-anchor="middle">郵件結果</text>
+<polyline points="280,290 250,320 250,500 1040,500 1040,630" fill="none" stroke="#5f7180" stroke-width="1.6" marker-end="url(#arrow)"/>
+<text x="760" y="490" font-family="Microsoft JhengHei,Noto Sans CJK TC,sans-serif" font-size="13" font-weight="400" fill="#506477" text-anchor="middle">郵件請求</text>
+<polyline points="365,295 440,345 440,565 480,565 480,630" fill="none" stroke="#5f7180" stroke-width="1.6" marker-end="url(#arrow)"/><text x="489" y="555" font-family="Microsoft JhengHei,Noto Sans CJK TC,sans-serif" font-size="13" fill="#506477" text-anchor="middle">Agent 管理</text>
 <text x="800" y="1045" font-family="Microsoft JhengHei,Noto Sans CJK TC,sans-serif" font-size="15" font-weight="400" fill="#607887" text-anchor="middle">方框　外部實體　　 圓形　處理程序　　 雙線　資料儲存　　 虛線　系統邊界</text>
 </svg>
